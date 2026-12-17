@@ -1,73 +1,69 @@
-import * as React from 'react';
-import Card from '@mui/material/Card';
-import CardContent from '@mui/material/CardContent';
-import CardMedia from '@mui/material/CardMedia';
-import Typography from '@mui/material/Typography';
-import { CardActionArea } from '@mui/material';
+import {Link as RouterLink} from "react-router-dom";
+import {motion} from "framer-motion";
+import {Box, Card, CardActionArea, Chip, Stack, Typography} from "@mui/material";
+import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
+import {formatPrice} from "../products";
 
-
-import oxydanteTeinture from "../photos/oxydant-teinture-cils.jpg";
-import baseSemiPermanteFlexibleRubber from "../photos/base-semi-permante-flexible-rubber-base-uvled.jpg";
-import cleanerTripleAction115ml from "../photos/cleaner-triple-action-peggy-sage-115ml.jpg";
-import cleanerTripleAction485ml from "../photos/cleaner-triple-action-peggy-sage-485ml.jpg";
-import collePeggySage3g from "../photos/colle-peggy-sage-3g.jpg";
-import collePeggySage15g from "../photos/colle-peggy-sage-15g.jpg";
-import colleTransparenteAvecPinceau6g from "../photos/colle-transparente-avec-pinceau-peggy-sage-6g.jpg";
-import pinceAEpilerCrabeSouple9cm from "../photos/pince-a-epiler-crabe-souple-peggy-sage-9cm.jpg";
-import pinceauTeintureCilsEtSourcils from "../photos/pinceau-teinture-cils-et-sourcils.jpg";
-import teintureCilsEtSourcilsBrun from "../photos/teinture-cils-et-sourcils-brun.jpg";
-import teintureCilsEtSourcilsNoir from "../photos/teinture-cils-et-sourcils-noir.jpg";
-import teintureCilsEtSourcilsChatain from "../photos/teinture-cils-et-sourcils-chatain-clair.jpg";
-
-export const getPhotoFromName = (name) => {
-    if (name === "Base semi-permante flexible rubber base UV/LED") {
-        return baseSemiPermanteFlexibleRubber;
-    } else if (name === "Cleaner triple action peggy sage 115ml") {
-        return cleanerTripleAction115ml;
-    } else if (name === "Cleaner triple action peggy sage 485ml") {
-        return cleanerTripleAction485ml;
-    } else if (name === "Colle peggy sage 3g") {
-        return collePeggySage3g;
-    } else if (name === "Colle peggy sage 15g") {
-        return collePeggySage15g;
-    } else if (name === "Colle transparente avec pinceau peggy sage 6g") {
-        return colleTransparenteAvecPinceau6g;
-    } else if (name === "Oxydant teinture cils") {
-        return oxydanteTeinture;
-    } else if (name === "Pince a epiler crabe souple peggy sage 9cm") {
-        return pinceAEpilerCrabeSouple9cm;
-    } else if (name === "Pinceau teinture cils et sourcils") {
-        return pinceauTeintureCilsEtSourcils;
-    } else if (name === "Teinture cils et sourcils brun") {
-        return teintureCilsEtSourcilsBrun;
-    } else if (name === "Teinture cils et sourcils noir") {
-        return teintureCilsEtSourcilsNoir;
-    } else if (name === "Teinture cils et sourcils chatain clair") {
-        return teintureCilsEtSourcilsChatain;
-    }
-}
-
-const ProductCard = ({product, onSelect}) => {
+const ProductCard = ({product}) => {
     return (
-        <Card sx={{ maxWidth: 345, display: "flex", boxShadow: 3}} onClick={() => onSelect(product)}>
-            <CardActionArea>
-                <CardMedia
-                    component="img"
-                    height="400"
-                    image={getPhotoFromName(product.name)}
-                    alt="No image available"
-                />
-                <CardContent>
-                    <Typography gutterBottom variant="h5" component="div">
+        <Card
+            component={motion.div}
+            whileHover={{y: -6}}
+            transition={{type: "spring", stiffness: 300, damping: 22}}
+            elevation={0}
+            sx={(theme) => ({
+                height: "100%",
+                border: 1,
+                borderColor: "divider",
+                borderRadius: 3,
+                transition: "box-shadow 300ms ease, border-color 300ms ease",
+                "&:hover": {
+                    borderColor: "primary.main",
+                    boxShadow: theme.palette.mode === "dark"
+                        ? "0 24px 48px -16px rgba(212, 168, 75, 0.25)"
+                        : "0 24px 48px -20px rgba(23, 20, 15, 0.25)",
+                },
+                "&:hover .product-image": {transform: "scale(1.07)"},
+                "&:hover .product-arrow": {transform: "translateX(4px)", opacity: 1},
+            })}
+        >
+            <CardActionArea
+                component={RouterLink}
+                to={`/products/${product.slug}`}
+                sx={{height: "100%", display: "flex", flexDirection: "column", alignItems: "stretch"}}
+            >
+                <Box sx={{position: "relative", bgcolor: "#FFFFFF", aspectRatio: "1 / 1", overflow: "hidden"}}>
+                    <Box
+                        component="img"
+                        className="product-image"
+                        src={product.image}
+                        alt={product.name}
+                        loading="lazy"
+                        sx={{width: "100%", height: "100%", objectFit: "contain", transition: "transform 600ms cubic-bezier(.2,.8,.2,1)"}}
+                    />
+                    <Chip
+                        label={product.category}
+                        size="small"
+                        sx={{position: "absolute", top: 12, left: 12, bgcolor: "rgba(23,20,15,0.85)", color: "#F3D98B", backdropFilter: "blur(6px)"}}
+                    />
+                </Box>
+                <Stack spacing={1} sx={{p: 2.5, flexGrow: 1}}>
+                    <Typography variant="subtitle1" component="h3" sx={{fontWeight: 700, lineHeight: 1.3, textTransform: "capitalize"}}>
                         {product.name}
                     </Typography>
-                    <Typography variant="body2" color="text.secondary">
-                        Price: {product.price}€
-                    </Typography>
-                </CardContent>
+                    <Box sx={{flexGrow: 1}}/>
+                    <Stack direction="row" alignItems="center" justifyContent="space-between">
+                        <Typography variant="h6" color="primary">{formatPrice(product.price)}</Typography>
+                        <ArrowForwardRoundedIcon
+                            className="product-arrow"
+                            color="primary"
+                            sx={{opacity: 0.5, transition: "transform 250ms ease, opacity 250ms ease"}}
+                        />
+                    </Stack>
+                </Stack>
             </CardActionArea>
         </Card>
     );
-}
+};
 
-export default ProductCard
+export default ProductCard;

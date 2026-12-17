@@ -1,69 +1,34 @@
-import './App.css';
-import {products} from "./products";
-import ProductCard, {getPhotoFromName} from "./components/ProductCard";
-import {Box, Button} from "@mui/material";
+import {Navigate, Route, Routes, useLocation} from "react-router-dom";
+import {AnimatePresence, MotionConfig} from "framer-motion";
+import {Box} from "@mui/material";
 import AppBar from "./components/AppBar";
 import Footer from "./components/Footer";
-import {useState} from "react";
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import Home from "./pages/Home";
+import Products from "./pages/Products";
+import ProductDetail from "./pages/ProductDetail";
+import Contact from "./pages/Contact";
 
 function App() {
-    const [itemSelected, setItemSelected] = useState(null);
+    const location = useLocation();
 
     return (
-        <Box className="App">
-            <AppBar/>
-            {itemSelected === null ?
-                <>
-                    <h1>Products</h1>
-                    <Box style={{
-                        display: "flex",
-                        flexDirection: "row",
-                        flexWrap: "wrap",
-                        gap: "30px",
-                        padding: "20px",
-                        justifyContent: "center"
-                    }}>
-                        {products.map((product) => {
-                                return <ProductCard onSelect={(p) => setItemSelected(p)} product={product}/>
-                            }
-                        )}
-                    </Box>
-                </> : (
-                    <div style={{minHeight: "90vh", display: "flex", alignItems: "center", flexDirection: "column"}}>
-                        <Button onClick={() => setItemSelected(null)}>
-                            <ArrowBackIcon/>
-                            Back to product list
-                        </Button>
-                        <h2>{itemSelected.name}</h2>
-                        <div style={{
-                            display: "flex",
-                            flexDirection: "row",
-                            flexWrap: "wrap",
-                            gap: "30px",
-                            padding: "5px",
-                            justifyContent: "center",
-                            maxWidth: "800px"
-                        }}>
-                            <img style={{height: "350px"}} src={getPhotoFromName(itemSelected.name)}
-                                 alt="selling product"/>
-                            <div style={{
-                                display: "flex",
-                                flexDirection: "column",
-                                justifyContent: "start",
-                                alignItems: "center",
-                                gap: "10px"
-                            }}>
-                                <div><b>Description:</b> {itemSelected.description}</div>
-                                <div><b>Price:</b> {itemSelected.price}€</div>
-                                <div><b>To place orders, please contact us at: <i>office@inabisvla.com</i></b></div>
-                            </div>
-                        </div>
-                    </div>
-                )
-            }
-            <Footer/>
-        </Box>
+        <MotionConfig reducedMotion="user">
+            <Box sx={{minHeight: "100vh", display: "flex", flexDirection: "column", overflowX: "clip"}}>
+                <AppBar/>
+                <Box sx={{flexGrow: 1}}>
+                    <AnimatePresence mode="wait">
+                        <Routes location={location} key={location.pathname}>
+                            <Route path="/" element={<Home/>}/>
+                            <Route path="/products" element={<Products/>}/>
+                            <Route path="/products/:slug" element={<ProductDetail/>}/>
+                            <Route path="/contact" element={<Contact/>}/>
+                            <Route path="*" element={<Navigate to="/" replace/>}/>
+                        </Routes>
+                    </AnimatePresence>
+                </Box>
+                <Footer/>
+            </Box>
+        </MotionConfig>
     );
 }
 
